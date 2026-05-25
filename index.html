@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>數學補救測驗｜第五、六單元（v3）</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --c1:#b45309;--c1l:#fffbeb;--c1d:#92400e;
+  --c2:#0891b2;--c2l:#ecfeff;--c2d:#0369a1;
+  --green:#178a56;--greenl:#e7f6ef;
+  --red:#c82828;--redl:#fdeaea;
+  --amber:#b87010;--amberl:#fdf3e0;
+  --gray:#4e5a6a;--grayl:#f4f6f9;--graym:#dde2ea;
+  --text:#1a2130;--texts:#4e5a6a;--texth:#8a96a6;
+  --white:#fff;--r:16px;--rs:10px;--rx:22px;
+  --sh:0 3px 16px rgba(0,0,0,.09);
+}
+html,body{min-height:100%;font-family:'Noto Sans TC',sans-serif;background:var(--c1l);color:var(--text);font-size:16px;line-height:1.65;overflow-x:hidden}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+/* TOP BAR */
+.bar{display:flex;align-items:center;gap:12px;padding:13px 18px;box-shadow:0 2px 10px rgba(0,0,0,.18);position:sticky;top:0;z-index:10}
+.bar-p1{background:linear-gradient(135deg,var(--c1d),var(--c1))}
+.bar-p2{background:linear-gradient(135deg,var(--c2d),var(--c2))}
+.bar-res{background:linear-gradient(135deg,#6b2f00,var(--c1d))}
+.bar .icon{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.bar .ttl{color:#fff;font-size:15px;font-weight:700}
+.bar .sub{color:rgba(255,255,255,.72);font-size:11.5px;margin-top:1px}
+.bar .flex1{flex:1}
+/* WELCOME */
+#sw .body{flex:1;padding:18px 16px 32px;display:flex;flex-direction:column;align-items:center;gap:13px;background:var(--c1l)}
+.w-card{background:var(--white);border-radius:var(--r);padding:22px 20px;width:100%;max-width:520px;box-shadow:var(--sh)}
+.w-card h2{font-size:18px;font-weight:900;margin-bottom:5px}
+.w-card .desc{font-size:13.5px;color:var(--texts);margin-bottom:16px;line-height:1.8}
+.unit-block{border-radius:12px;padding:13px 15px;margin-bottom:9px}
+.unit-block .unit-ttl{font-size:13px;font-weight:900;margin-bottom:8px}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px}
+.utag{padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:600}
+label.fl{display:block;font-size:12.5px;font-weight:700;color:var(--texts);margin-bottom:5px}
+.inp{width:100%;padding:13px 15px;border:1.5px solid var(--graym);border-radius:var(--rs);font-size:16px;font-family:'Noto Sans TC',sans-serif;color:var(--text);background:var(--white);outline:none;transition:border-color .2s;margin-bottom:12px;-webkit-appearance:none;appearance:none}
+.inp:focus{border-color:var(--c1)}
+.inp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-go{width:100%;padding:16px;background:linear-gradient(135deg,var(--c1d),var(--c1));color:#fff;border:none;border-radius:var(--rs);font-size:17px;font-weight:900;font-family:'Noto Sans TC',sans-serif;cursor:pointer;letter-spacing:1px;box-shadow:0 4px 14px rgba(180,83,9,.35);transition:transform .15s}
+.btn-go:active{transform:scale(.97)}
+.tips{background:var(--grayl);border-radius:var(--rs);padding:11px 14px;font-size:12.5px;color:var(--texts);width:100%;max-width:520px;line-height:1.75}
+/* PROGRESS BAR */
+.prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.prog-row .qn{font-size:13px;font-weight:700;color:#fff}
+.prog-row .untag{font-size:11px;color:rgba(255,255,255,.75);padding:2px 9px;background:rgba(255,255,255,.18);border-radius:20px}
+.pbar{height:6px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden}
+.pfill{height:6px;background:#fff;border-radius:3px;transition:width .45s ease}
+/* QUIZ SCREEN */
+#sq .body{flex:1;padding:14px 14px 24px;display:flex;flex-direction:column;gap:11px;max-width:660px;margin:0 auto;width:100%}
+.q-wrap{background:var(--white);border-radius:var(--r);padding:20px 18px;box-shadow:var(--sh)}
+.cat-tag{display:inline-flex;align-items:center;gap:5px;padding:5px 14px;border-radius:var(--rx);font-size:12px;font-weight:700;margin-bottom:12px}
+.q-body{font-size:16px;font-weight:500;line-height:1.95;color:var(--text)}
+.choices{display:flex;flex-direction:column;gap:9px}
+.ch{display:flex;align-items:center;gap:13px;padding:15px 17px;border:2px solid var(--graym);border-radius:var(--rs);background:var(--white);cursor:pointer;font-size:15px;font-family:'Noto Sans TC',sans-serif;color:var(--text);text-align:left;transition:border-color .15s,background .15s,transform .1s;width:100%}
+.ch:active{transform:scale(.98)}
+.ch-lbl{width:30px;height:30px;border-radius:50%;background:var(--grayl);border:1.5px solid var(--graym);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--texts);flex-shrink:0;transition:background .15s,color .15s,border-color .15s}
+.ch.p1:hover{border-color:var(--c1);background:var(--c1l)}
+.ch.p1:hover .ch-lbl{background:var(--c1);color:#fff;border-color:var(--c1)}
+.ch.p2:hover{border-color:var(--c2);background:var(--c2l)}
+.ch.p2:hover .ch-lbl{background:var(--c2);color:#fff;border-color:var(--c2)}
+.ch.correct{border-color:var(--green);background:var(--greenl);pointer-events:none}
+.ch.correct .ch-lbl{background:var(--green);color:#fff;border-color:var(--green)}
+.ch.wrong{border-color:var(--red);background:var(--redl);pointer-events:none}
+.ch.wrong .ch-lbl{background:var(--red);color:#fff;border-color:var(--red)}
+.ch.dim{pointer-events:none;opacity:.5}
+.fb{border-radius:var(--rs);padding:14px 15px;font-size:13.5px;font-weight:500;display:none;align-items:flex-start;gap:10px;line-height:1.75}
+.fb.on{display:flex}
+.fb.ok{background:var(--greenl);color:#136848}
+.fb.no{background:var(--redl);color:#a02020}
+.fb-icon{font-size:22px;flex-shrink:0;line-height:1.1}
+.btn-nx{width:100%;padding:15px;color:#fff;border:none;border-radius:var(--rs);font-size:16px;font-weight:900;font-family:'Noto Sans TC',sans-serif;cursor:pointer;display:none;letter-spacing:.5px}
+.btn-nx.on{display:block}
+.btn-nx.t1{background:linear-gradient(135deg,var(--c1d),var(--c1));box-shadow:0 4px 14px rgba(180,83,9,.3)}
+.btn-nx.t2{background:linear-gradient(135deg,var(--c2d),var(--c2));box-shadow:0 4px 14px rgba(8,145,178,.3)}
+/* RESULT SCREEN */
+#sr .body{flex:1;padding:14px;max-width:660px;margin:0 auto;width:100%}
+.hero{background:var(--white);border-radius:var(--r);padding:22px 18px;box-shadow:var(--sh);margin-bottom:13px;text-align:center}
+.score-ring{width:108px;height:108px;border-radius:50%;margin:0 auto 13px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:6px solid;font-weight:700}
+.score-ring .big{font-size:34px;line-height:1}
+.score-ring .sm{font-size:12px;margin-top:2px;opacity:.8}
+.rh{border-color:var(--green);color:var(--green);background:var(--greenl)}
+.rm{border-color:var(--amber);color:var(--amber);background:var(--amberl)}
+.rl{border-color:var(--red);color:var(--red);background:var(--redl)}
+.hero h2{font-size:17px;font-weight:900;margin-bottom:3px}
+.hero p{font-size:13.5px;color:var(--texts)}
+.stat3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:14px}
+.sb{background:var(--grayl);border-radius:var(--rs);padding:11px;text-align:center}
+.sb .v{font-size:23px;font-weight:900}
+.sb .l{font-size:11px;color:var(--texth);margin-top:1px}
+.sec-hd{font-size:14.5px;font-weight:900;margin:14px 0 8px 2px;display:flex;align-items:center;gap:8px}
+.sec-hd::before{content:'';width:4px;height:17px;border-radius:2px;display:inline-block;flex-shrink:0}
+.sec-hd.s1::before{background:var(--c1)}
+.sec-hd.s2::before{background:var(--c2)}
+.sec-hd.sw::before{background:var(--red)}
+.cat-card{background:var(--white);border-radius:var(--r);padding:15px 17px;box-shadow:var(--sh);margin-bottom:9px}
+.cat-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.cat-nm{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.cat-tag-sm{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.cat-sc{font-size:13px;font-weight:700;white-space:nowrap}
+.bar-bg{height:8px;background:var(--graym);border-radius:4px;flex:1;overflow:hidden}
+.bar-fg{height:8px;border-radius:4px;transition:width .7s ease}
+.wl{border-top:1px solid var(--graym);padding-top:9px;margin-top:8px}
+.wi{padding:8px 11px;background:var(--redl);border-radius:8px;margin-bottom:6px;font-size:12.5px}
+.wlbl{font-size:11px;font-weight:700;color:var(--red);margin-bottom:2px}
+.wa{color:var(--red);font-weight:700}
+.ca{color:var(--green);font-weight:700}
+.di{background:var(--white);border-radius:var(--r);padding:15px 17px;box-shadow:var(--sh);margin-bottom:9px}
+.di-tags{display:flex;gap:5px;margin-bottom:9px;flex-wrap:wrap}
+.di-tag{padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700}
+.di-q{font-size:14px;margin-bottom:9px;line-height:1.85;font-weight:600}
+.di-ans{font-size:13px;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:7px;align-items:center}
+.di-exp{font-size:12.5px;color:var(--texts);padding-top:7px;border-top:1px solid var(--graym);line-height:1.75}
+.btnrow{display:flex;gap:10px;margin:14px 0 30px}
+.btn2a{flex:1;padding:13px;border:2px solid var(--c1);background:var(--white);color:var(--c1);border-radius:var(--rs);font-size:14px;font-weight:700;font-family:'Noto Sans TC',sans-serif;cursor:pointer}
+.btn2b{flex:1;padding:13px;background:linear-gradient(135deg,var(--c1d),var(--c1));color:#fff;border:none;border-radius:var(--rs);font-size:14px;font-weight:700;font-family:'Noto Sans TC',sans-serif;cursor:pointer}
+@media(max-width:400px){.stat3{grid-template-columns:1fr 1fr 1fr}.inp-row{grid-template-columns:1fr 1fr}}
+@media print{.bar,.btnrow,.btn-go{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<!-- ══ 歡迎畫面 ══ -->
+<div id="sw" class="screen active">
+  <div class="bar bar-p1">
+    <div class="icon">🔢</div>
+    <div class="flex1">
+      <div class="ttl">數學補救教學測驗</div>
+      <div class="sub">六年級｜第五、六單元｜共21題</div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="w-card">
+      <h2>📐 準備好了嗎？</h2>
+      <p class="desc">本測驗共 <b>21 題</b>，涵蓋行程問題、年齡與平均，以及柱體性質與體積計算，每題作答後立即顯示詳細解析。</p>
+
+      <div class="unit-block" style="background:#fffbeb;border:1.5px solid #fde68a">
+        <div class="unit-ttl" style="color:#92400e">🚶 第五單元｜行程與平均（第1–10題）</div>
+        <div class="tag-row">
+          <span class="utag" style="background:#fef3c7;color:#92400e">追趕問題</span>
+          <span class="utag" style="background:#fef3c7;color:#78350f">相向問題</span>
+          <span class="utag" style="background:#fde68a;color:#92400e">環形追趕</span>
+          <span class="utag" style="background:#fed7aa;color:#9a3412">年齡問題</span>
+          <span class="utag" style="background:#fef3c7;color:#b45309">平均問題</span>
+        </div>
+      </div>
+
+      <div class="unit-block" style="background:#ecfeff;border:1.5px solid #a5f3fc">
+        <div class="unit-ttl" style="color:#0369a1">📦 第六單元｜柱體幾何（第11–21題）</div>
+        <div class="tag-row">
+          <span class="utag" style="background:#ecfeff;color:#0e7490">柱體性質</span>
+          <span class="utag" style="background:#e0f2fe;color:#075985">柱體展開圖</span>
+          <span class="utag" style="background:#dbeafe;color:#1d4ed8">柱體表面積</span>
+          <span class="utag" style="background:#e0e7ff;color:#4338ca">柱體體積</span>
+          <span class="utag" style="background:#ecfeff;color:#0891b2">圓柱計算</span>
+        </div>
+      </div>
+
+      <div class="inp-row" style="margin-top:4px">
+        <div>
+          <label class="fl">班級</label>
+          <select class="inp" id="icls">
+            <option value="">請選擇班級</option>
+            <option>六年一班</option><option>六年二班</option><option>六年三班</option>
+            <option>六年四班</option><option>六年五班</option><option>六年六班</option>
+            <option>六年七班</option><option>六年八班</option><option>六年九班</option>
+            <option>六年十班</option>
+          </select>
+        </div>
+        <div>
+          <label class="fl">座號</label>
+          <input class="inp" id="iseat" type="number" placeholder="座號" min="1" max="40">
+        </div>
+      </div>
+      <button class="btn-go" onclick="startQuiz()">開始測驗 →</button>
+    </div>
+    <div class="tips">💡 作答提示：每題作答後會顯示答案與計算解析，可協助釐清錯誤觀念。</div>
+  </div>
+</div>
+
+<!-- ══ 作答畫面 ══ -->
+<div id="sq" class="screen">
+  <div class="bar bar-p1" id="qbar">
+    <div class="icon" id="qicon">🚶</div>
+    <div class="flex1">
+      <div class="prog-row">
+        <div class="qn" id="qcnt">1 / 21</div>
+        <div class="untag" id="qutag">行程與平均</div>
+      </div>
+      <div class="pbar"><div class="pfill" id="pfill" style="width:5%"></div></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="q-wrap">
+      <div class="cat-tag" id="qcat"></div>
+      <div class="q-body" id="qtext"></div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <div class="fb" id="fb"><span class="fb-icon" id="fi"></span><div id="ft"></div></div>
+    <button class="btn-nx" id="bnnx" onclick="nextQ()">下一題 →</button>
+  </div>
+</div>
+
+<!-- ══ 結果畫面 ══ -->
+<div id="sr" class="screen">
+  <div class="bar bar-res">
+    <div class="icon">📊</div>
+    <div class="flex1">
+      <div class="ttl">測驗結果報告</div>
+      <div class="sub" id="rname"></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="hero">
+      <div class="score-ring" id="sring">
+        <div class="big" id="snum"></div>
+        <div class="sm">得分率</div>
+      </div>
+      <h2 id="smsg"></h2>
+      <p id="ssub"></p>
+      <div class="stat3">
+        <div class="sb"><div class="v" style="color:var(--green)" id="st1"></div><div class="l">答對題數</div></div>
+        <div class="sb"><div class="v" style="color:var(--red)" id="st2"></div><div class="l">答錯題數</div></div>
+        <div class="sb"><div class="v" style="color:var(--c1)" id="st3"></div><div class="l">得分率</div></div>
+      </div>
+    </div>
+
+    <div class="sec-hd s1">🚶 第五單元｜行程與平均</div>
+    <div id="rpt1"></div>
+
+    <div class="sec-hd s2">📦 第六單元｜柱體幾何</div>
+    <div id="rpt2"></div>
+
+    <div class="sec-hd sw">❌ 錯誤題目詳解</div>
+    <div id="wrongdet"></div>
+
+    <div class="btnrow">
+      <button class="btn2a" onclick="window.print()">🖨 列印報告</button>
+      <button class="btn2b" onclick="resetAll()">重新作答</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── 題庫資料 ──────────────────────────────────────────────────────────────────
+const QS = [
+  // ── 第五單元：行程與平均 ──
+  {id:1, part:1, sub:'追趕問題',
+   text:'甲每分鐘走70公尺，先出發6分鐘後乙才出發，乙每分鐘走100公尺，乙出發後幾分鐘才能追上甲？',
+   choices:['10分鐘','14分鐘','16分鐘','18分鐘'], ans:1,
+   exp:'甲先走 70×6＝420 公尺；兩人速差＝100－70＝30 公尺/分；420÷30＝14 分鐘追上。'},
+
+  {id:2, part:1, sub:'相向問題',
+   text:'兩地相距420公里，甲以每小時60公里、乙以每小時80公里從兩端相向而行，幾小時後兩人相遇？',
+   choices:['2小時','3小時','4小時','5小時'], ans:1,
+   exp:'兩人每小時合走 60＋80＝140 公里；420÷140＝3 小時相遇。'},
+
+  {id:3, part:1, sub:'年齡問題',
+   text:'媽媽今年40歲，女兒今年10歲，幾年後媽媽的年齡恰好是女兒的2倍？',
+   choices:['20年後','15年後','25年後','30年後'], ans:0,
+   exp:'設x年後：40＋x＝2×(10＋x)，解得 x＝20。驗算：60÷30＝2 ✓'},
+
+  {id:4, part:1, sub:'年齡問題',
+   text:'爺爺的年齡是孫子年齡的7倍，兩人相差54歲，孫子今年幾歲？',
+   choices:['8歲','9歲','10歲','12歲'], ans:1,
+   exp:'設孫子 x 歲，爺爺 7x 歲；7x－x＝54 → 6x＝54 → x＝9。爺爺 63 歲，差 54 歲 ✓'},
+
+  {id:5, part:1, sub:'平均問題',
+   text:'小美前5次考試平均80分，第6次考完後6次平均提高到82分，小美第6次考了幾分？',
+   choices:['86分','88分','90分','92分'], ans:3,
+   exp:'第6次＝82×6－80×5＝492－400＝92 分。'},
+
+  {id:6, part:1, sub:'追趕問題',
+   text:'阿明每分鐘跑120公尺，先出發6分鐘後阿華才出發，阿華出發的當下阿明領先阿華幾公尺？',
+   choices:['720公尺','600公尺','800公尺','960公尺'], ans:0,
+   exp:'阿明先跑 120×6＝720 公尺，所以阿華出發時阿明領先 720 公尺。'},
+
+  {id:7, part:1, sub:'追趕問題',
+   text:'阿明每分鐘跑120公尺先出發6分鐘，阿華每分鐘跑200公尺出發追趕，阿華出發後幾分鐘可以追上阿明？',
+   choices:['7分鐘','8分鐘','9分鐘','11分鐘'], ans:2,
+   exp:'阿明領先 720 公尺；兩人速差＝200－120＝80 公尺/分；720÷80＝9 分鐘追上。'},
+
+  {id:8, part:1, sub:'環形追趕',
+   text:'環形跑道一圈400公尺，甲每分鐘跑200公尺，乙每分鐘跑250公尺，兩人同時同地同向出發，幾分鐘後乙比甲多跑了一整圈？',
+   choices:['6分鐘','7分鐘','8分鐘','10分鐘'], ans:2,
+   exp:'兩人速差＝250－200＝50 公尺/分；乙超前一圈需追 400 公尺；400÷50＝8 分鐘。'},
+
+  {id:9, part:1, sub:'年齡問題',
+   text:'爸爸今年42歲，兒子今年6歲，幾年後爸爸的年齡恰好是兒子年齡的3倍？',
+   choices:['12年後','8年後','10年後','15年後'], ans:0,
+   exp:'設 x 年後：42＋x＝3×(6＋x)，解得 x＝12。驗算：54÷18＝3 ✓'},
+
+  {id:10, part:1, sub:'平均問題',
+   text:'小明前5次數學測驗平均84分，他希望6次測驗後平均達到85分，第6次至少要考幾分？',
+   choices:['85分','88分','90分','95分'], ans:2,
+   exp:'第6次＝85×6－84×5＝510－420＝90 分，至少要考 90 分。'},
+
+  // ── 第六單元：柱體幾何 ──
+  {id:11, part:2, sub:'柱體性質',
+   text:'下列哪一項是「四角柱（長方體）」的正確性質？',
+   choices:['共有6個頂點','共有6個面','共有8條稜','底面是三角形'], ans:1,
+   exp:'四角柱：頂點＝4×2＝8個；稜＝4×3＝12條；面＝4＋2＝6個。「共有6個面」正確。'},
+
+  {id:12, part:2, sub:'柱體性質',
+   text:'下列關於各種柱體的敘述，哪一項「正確」？',
+   choices:['五角柱有12條稜','三角柱有4個面','六角柱有16條稜','四角柱有8個頂點'], ans:3,
+   exp:'四角柱頂點＝4×2＝8個 ✓；五角柱稜＝5×3＝15條；三角柱面＝3＋2＝5個；六角柱稜＝6×3＝18條。'},
+
+  {id:13, part:2, sub:'柱體展開圖',
+   text:'五角柱的展開圖中，共有幾個「五邊形」的底面？',
+   choices:['1個','3個','5個','2個'], ans:3,
+   exp:'任何柱體展開圖都有2個底面（上底與下底）；五角柱展開圖有 2個五邊形＋5個長方形側面。'},
+
+  {id:14, part:2, sub:'柱體表面積',
+   text:'正四角柱（底面為正方形）的底面邊長5公分、高8公分，全面積是多少平方公分？',
+   choices:['180平方公分','200平方公分','210平方公分','220平方公分'], ans:2,
+   exp:'全面積＝2×底面積＋側面積＝2×5²＋4×5×8＝50＋160＝210 平方公分。'},
+
+  {id:15, part:2, sub:'柱體體積',
+   text:'一個三角柱的底面積為40平方公分，高為12公分，體積是多少立方公分？',
+   choices:['480立方公分','420立方公分','440立方公分','500立方公分'], ans:0,
+   exp:'柱體體積＝底面積×高＝40×12＝480 立方公分。'},
+
+  {id:16, part:2, sub:'柱體體積',
+   text:'直角三角柱的底面兩股分別為5公分和12公分，柱高為8公分，體積是多少立方公分？',
+   choices:['180立方公分','240立方公分','270立方公分','300立方公分'], ans:1,
+   exp:'底面積＝5×12÷2＝30 平方公分；體積＝30×8＝240 立方公分。'},
+
+  {id:17, part:2, sub:'圓柱計算',
+   text:'圓柱的底面半徑為3公分，高為10公分（圓周率取3.14），體積是多少立方公分？',
+   choices:['265.2立方公分','282.6立方公分','295.0立方公分','310.4立方公分'], ans:1,
+   exp:'體積＝3.14×3²×10＝3.14×9×10＝282.6 立方公分。'},
+
+  {id:18, part:2, sub:'柱體表面積',
+   text:'長方形底面長4公分、寬3公分、高5公分的四角柱，全面積是多少平方公分？',
+   choices:['94平方公分','80平方公分','88平方公分','102平方公分'], ans:0,
+   exp:'全面積＝2×(4×3)＋2×(4×5)＋2×(3×5)＝24＋40＋30＝94 平方公分。'},
+
+  {id:19, part:2, sub:'柱體表面積',
+   text:'直角三角柱的底面兩股為6和8公分（斜邊10公分），底面積24平方公分，柱高7公分，全面積是多少平方公分？',
+   choices:['196平方公分','216平方公分','226平方公分','236平方公分'], ans:1,
+   exp:'全面積＝2×底面積＋三側面積＝2×24＋(6＋8＋10)×7＝48＋168＝216 平方公分。'},
+
+  {id:20, part:2, sub:'圓柱計算',
+   text:'圓柱的底面半徑6公分、高4公分（圓周率取3.14），側面積是多少平方公分？',
+   choices:['150.72平方公分','125.60平方公分','163.28平方公分','175.84平方公分'], ans:0,
+   exp:'側面積＝2×3.14×6×4＝150.72 平方公分。'},
+
+  {id:21, part:2, sub:'圓柱計算',
+   text:'圓柱的底面半徑4公分、高6公分（圓周率取3.14），全面積（含上下底面）是多少平方公分？',
+   choices:['226.08平方公分','238.64平方公分','251.20平方公分','263.76平方公分'], ans:2,
+   exp:'底面×2＝2×3.14×4²＝100.48；側面積＝2×3.14×4×6＝150.72；全面積＝100.48＋150.72＝251.20 平方公分。'},
+];
+
+// ── 設定 ──────────────────────────────────────────────────────────────────────
+const TOTAL = QS.length; // 21
+const ALPHA = ['A','B','C','D'];
+
+const PARTS = {
+  1: {label:'行程與平均', icon:'🚶', barCls:'bar-p1', nxCls:'t1'},
+  2: {label:'柱體幾何',   icon:'📦', barCls:'bar-p2', nxCls:'t2'},
+};
+
+const UC = {
+  '追趕問題':   {bg:'#fef3c7', c:'#92400e'},
+  '相向問題':   {bg:'#fef9c3', c:'#78350f'},
+  '環形追趕':   {bg:'#fde68a', c:'#92400e'},
+  '年齡問題':   {bg:'#fed7aa', c:'#9a3412'},
+  '平均問題':   {bg:'#fef3c7', c:'#b45309'},
+  '柱體性質':   {bg:'#ecfeff', c:'#0e7490'},
+  '柱體展開圖': {bg:'#e0f2fe', c:'#075985'},
+  '柱體表面積': {bg:'#dbeafe', c:'#1d4ed8'},
+  '柱體體積':   {bg:'#e0e7ff', c:'#4338ca'},
+  '圓柱計算':   {bg:'#ecfeff', c:'#0891b2'},
+};
+
+function uc(q){return UC[q.sub]||{bg:'#f4f6f9',c:'#4e5a6a'};}
+
+// ── 狀態 ──────────────────────────────────────────────────────────────────────
+let curQ=0, answers=[], stu={}, answered=false;
+
+// ── 畫面切換 ──────────────────────────────────────────────────────────────────
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── 開始測驗 ──────────────────────────────────────────────────────────────────
+function startQuiz(){
+  const cls=document.getElementById('icls').value;
+  const seat=document.getElementById('iseat').value;
+  if(!cls){alert('請選擇班級');return;}
+  if(!seat||seat<1||seat>40){alert('請輸入正確座號（1–40）');return;}
+  stu={cls,seat,time:new Date().toLocaleString('zh-TW')};
+  curQ=0; answers=[];
+  loadQ(0);
+  go('sq');
+}
+
+// ── 載入題目 ──────────────────────────────────────────────────────────────────
+function loadQ(idx){
+  answered=false;
+  const q=QS[idx], p=PARTS[q.part], u=uc(q);
+  // 進度條
+  document.getElementById('qcnt').textContent=(idx+1)+' / '+TOTAL;
+  document.getElementById('pfill').style.width=Math.round((idx+1)/TOTAL*100)+'%';
+  document.getElementById('qutag').textContent=p.label;
+  document.getElementById('qicon').textContent=p.icon;
+  document.getElementById('qbar').className='bar '+p.barCls;
+  // 類別標籤（作答前只顯示大分類，不洩漏子類別）
+  const tag=document.getElementById('qcat');
+  tag.textContent=p.icon+' '+p.label;
+  tag.style.background=u.bg; tag.style.color=u.c;
+  // 題目文字
+  document.getElementById('qtext').textContent=q.text;
+  // 選項
+  const cc=document.getElementById('choices'); cc.innerHTML='';
+  q.choices.forEach((ch,i)=>{
+    const b=document.createElement('button');
+    b.className='ch p'+q.part;
+    b.innerHTML=`<span class="ch-lbl">${ALPHA[i]}</span><span>${ch}</span>`;
+    b.onclick=()=>pick(i);
+    cc.appendChild(b);
+  });
+  // 重置回饋與下一題按鈕
+  document.getElementById('fb').className='fb';
+  const nx=document.getElementById('bnnx');
+  nx.className='btn-nx '+p.nxCls;
+  nx.classList.remove('on');
+}
+
+// ── 選答 ──────────────────────────────────────────────────────────────────────
+function pick(idx){
+  if(answered)return; answered=true;
+  const q=QS[curQ], p=PARTS[q.part], u=uc(q);
+  const ok=(idx===q.ans);
+  answers.push({
+    id:q.id, part:q.part, sub:q.sub, text:q.text, correct:ok,
+    chosenIdx:idx, rightIdx:q.ans,
+    chosen:ALPHA[idx]+'. '+q.choices[idx],
+    right: ALPHA[q.ans]+'. '+q.choices[q.ans],
+    exp:q.exp, uc:u
+  });
+  // 作答後揭示子類別
+  const tag=document.getElementById('qcat');
+  tag.textContent=p.icon+' '+p.label+'　·　'+q.sub;
+  // 標色選項
+  document.querySelectorAll('.ch').forEach((b,i)=>{
+    if(i===q.ans) b.classList.add('correct');
+    else if(i===idx&&!ok) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  // 回饋訊息
+  document.getElementById('fi').textContent=ok?'✅':'❌';
+  document.getElementById('ft').innerHTML=ok
+    ?'答對了！<br><span style="font-size:12.5px;opacity:.88">'+q.exp+'</span>'
+    :'答錯了，加油！<br><span style="font-size:12.5px">正確答案：<b>'+ALPHA[q.ans]+'</b>。'+q.exp+'</span>';
+  document.getElementById('fb').className='fb on '+(ok?'ok':'no');
+  const nx=document.getElementById('bnnx');
+  nx.classList.add('on');
+  nx.textContent=(curQ<TOTAL-1)?'下一題 →':'查看結果 →';
+}
+
+// ── 下一題 ────────────────────────────────────────────────────────────────────
+function nextQ(){curQ++;if(curQ>=TOTAL)showResult();else loadQ(curQ);}
+
+// ── 顯示結果 ──────────────────────────────────────────────────────────────────
+function showResult(){
+  const corr=answers.filter(a=>a.correct).length;
+  const score=Math.round(corr/TOTAL*100);
+  document.getElementById('rname').textContent=`${stu.cls}　${stu.seat}號　｜　${stu.time}`;
+  document.getElementById('snum').textContent=score+'%';
+  document.getElementById('st1').textContent=corr;
+  document.getElementById('st2').textContent=TOTAL-corr;
+  document.getElementById('st3').textContent=score+'%';
+  document.getElementById('sring').className='score-ring '+(score>=80?'rh':score>=60?'rm':'rl');
+  const [msg,sub]=score>=80
+    ?['🌟 表現優秀！','概念掌握良好，繼續保持！']
+    :score>=60?['👍 繼續加油！','部分概念需要再仔細複習。']
+    :['💪 需要加強！','建議針對錯題反覆練習，掌握關鍵公式！'];
+  document.getElementById('smsg').textContent=msg;
+  document.getElementById('ssub').textContent=sub;
+  // 分類報告
+  renderPart('rpt1',['追趕問題','相向問題','環形追趕','年齡問題','平均問題']);
+  renderPart('rpt2',['柱體性質','柱體展開圖','柱體表面積','柱體體積','圓柱計算']);
+  // 錯誤詳解
+  const wrong=answers.filter(a=>!a.correct);
+  document.getElementById('wrongdet').innerHTML=wrong.length
+    ?wrong.map(a=>`<div class="di">
+        <div class="di-tags">
+          <span class="di-tag" style="background:${a.uc.bg};color:${a.uc.c}">第${a.id}題　${a.sub}</span>
+          <span class="di-tag" style="background:#f4f6f9;color:#4e5a6a">${PARTS[a.part].label}</span>
+        </div>
+        <div class="di-q">${a.text}</div>
+        <div class="di-ans">
+          <span style="background:#fdeaea;color:#c82828;padding:4px 11px;border-radius:20px;font-size:13px;font-weight:700">✗ ${a.chosen}</span>
+          <span style="color:#8a96a6;font-size:18px">→</span>
+          <span style="background:#e7f6ef;color:#178a56;padding:4px 11px;border-radius:20px;font-size:13px;font-weight:700">✓ ${a.right}</span>
+        </div>
+        <div class="di-exp">📝 ${a.exp}</div>
+      </div>`).join('')
+    :'<div style="text-align:center;padding:22px;color:var(--green);font-weight:900;font-size:17px">🎉 全部答對！數學超強！</div>';
+  // 本機記錄
+  try{
+    const k='math_6_u56_remedial_v3';
+    const recs=JSON.parse(localStorage.getItem(k)||'[]');
+    recs.push({cls:stu.cls,seat:+stu.seat,time:stu.time,score,correct:corr,total:TOTAL});
+    localStorage.setItem(k,JSON.stringify(recs));
+  }catch(e){}
+  go('sr');
+}
+
+// ── 分類報告 ──────────────────────────────────────────────────────────────────
+function renderPart(elId,subs){
+  const el=document.getElementById(elId); el.innerHTML='';
+  subs.forEach(sub=>{
+    const u=UC[sub]||{bg:'#f4f6f9',c:'#4e5a6a'};
+    const subAs=answers.filter(a=>a.sub===sub);
+    if(!subAs.length)return;
+    const sc=subAs.filter(a=>a.correct).length;
+    const pct=Math.round(sc/subAs.length*100);
+    const col=pct>=80?'var(--green)':pct>=50?'var(--amber)':'var(--red)';
+    const wrong=subAs.filter(a=>!a.correct);
+    const div=document.createElement('div'); div.className='cat-card';
+    div.innerHTML=`<div class="cat-hd">
+        <div class="cat-nm">
+          <span class="cat-tag-sm" style="background:${u.bg};color:${u.c}">${sub}</span>
+          <div class="bar-bg"><div class="bar-fg" style="width:${pct}%;background:${col}"></div></div>
+        </div>
+        <div class="cat-sc" style="color:${col}">${sc} / ${subAs.length} 題</div>
+      </div>`+
+      (wrong.length?`<div class="wl">${wrong.map(a=>`
+        <div class="wi">
+          <div class="wlbl">第 ${a.id} 題</div>
+          你的答案：<span class="wa">${a.chosen}</span>　正確答案：<span class="ca">${a.right}</span>
+        </div>`).join('')}</div>`:'');
+    el.appendChild(div);
+  });
+}
+
+// ── 重置 ──────────────────────────────────────────────────────────────────────
+function resetAll(){
+  document.getElementById('icls').value='';
+  document.getElementById('iseat').value='';
+  go('sw');
+}
+
+window.addEventListener('load',()=>go('sw'));
+</script>
+</body>
+</html>
